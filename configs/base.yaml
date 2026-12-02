@@ -1,0 +1,60 @@
+seed: 42
+task: multiclass
+
+data:
+  csv: manifest_folds.csv
+  image_dir: .
+  path_col: image
+  label_col: label
+  split_col: split
+  fold_col: fold
+  fold: 0
+  classes: [benign, malignant]
+  positive_class: malignant
+  mask_col: mask
+  mask_dir: null
+  mask_threshold: 127
+  num_workers: 8
+  pin_memory: true
+
+augment:
+  mode: usaug
+  hflip_p: 0.5
+  rotate_limit: 15
+  rotate_p: 0.5
+  scale_limit: 0.1
+  scale_p: 0.5
+  brightness_contrast_p: 0.5
+  speckle_std_range: [0.05, 0.2]
+  speckle_multiplier: [0.8, 1.2]
+  speckle_p: 0.5
+  shadow_beta: [0.3, 0.6]
+  shadow_p: 0.5
+  gain_low: [0.7, 1.0]
+  gain_high: [1.0, 1.3]
+  gain_p: 0.5
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+train:
+  epochs: 100
+  batch_size: 16
+  lr: 1.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 1.0e-5
+  warmup_epochs: 0
+  grad_clip: 1.0
+  label_smoothing: 0.0
+  cls_weight: 0.4
+  seg_weight: 0.6
+  class_weighting: false
+  amp: true
+  patience: 15
+  monitor: auto
+  save_every: 1
+  keep_last: 3
+
+eval:
+  threshold: 0.5
+  mc_passes: 20
+  latency_runs: 50

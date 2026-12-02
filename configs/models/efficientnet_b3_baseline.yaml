@@ -1,0 +1,14 @@
+_base_: ../base.yaml
+
+model:
+  name: efficientnet_b3_baseline
+  package: encoder_models
+  encoder: efficientnet-b3
+  weights_file: efficientnet-b3-5fb5a3c3.pth
+  pretrained: true
+  dropout: 0.3
+  img_size: 256
+  segmentation: false
+
+augment:
+  mode: baseline

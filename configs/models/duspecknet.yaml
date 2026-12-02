@@ -1,0 +1,12 @@
+_base_: ../base.yaml
+
+model:
+  name: duspecknet
+  package: duspecknet
+  pretrained: false
+  dropout: 0.3
+  img_size: 256
+  segmentation: false
+
+augment:
+  mode: usaug

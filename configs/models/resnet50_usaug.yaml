@@ -1,0 +1,14 @@
+_base_: ../base.yaml
+
+model:
+  name: resnet50_usaug
+  package: encoder_models
+  encoder: resnet50
+  weights_file: resnet50-19c8e357.pth
+  pretrained: true
+  dropout: 0.3
+  img_size: 256
+  segmentation: false
+
+augment:
+  mode: usaug
