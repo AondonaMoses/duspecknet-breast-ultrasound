@@ -139,13 +139,37 @@ python scripts/evaluate.py --checkpoint <best_model.pth> --data_root /path/to/ab
 
 The Youden threshold and the uncertainty baseline are taken from the run's saved validation results.
 
+## Multi-seed runs
+
+Besides 5-fold cross-validation, every configuration can be trained with five seeds (7, 42, 77, 112, 147) on a fixed train/val/test split. The CSV needs a `split` column (see [`data/README.md`](data/README.md)), and folds are switched off with `data.fold=null`:
+
+```bash
+for SEED in 7 42 77 112 147; do
+    python scripts/train.py --config configs/models/efficientnet_b3_usaug.yaml \
+        --data_root /path/to/data --exp_dir experiments/seed_$SEED --opts seed=$SEED data.fold=null
+    python scripts/evaluate.py --checkpoint experiments/seed_$SEED/checkpoints/efficientnet_b3_usaug/best_model.pth \
+        --data_root /path/to/data --exp_dir experiments/seed_$SEED --splits val test --tta
+done
+```
+
+Each seed writes to its own folder:
+
+```
+experiments/seed_<N>/{checkpoints,results,logs}/<model>/
+```
+
+On SLURM, `bash slurm/submit_all.sh seed` submits every configuration as a job array over the five seeds. To rerun only some of them, submit the array indices directly, for example `sbatch --array=0,2-4 slurm/train.sh resnet50_usaug seed` (index 1 is seed 42).
+
 ## Aggregating runs
 
-After all folds (or seeds) finish:
+After all folds or seeds finish, aggregate them for statistics across runs:
 
 ```bash
 python scripts/aggregate.py --exp_root experiments --runs fold --splits val
+python scripts/aggregate.py --exp_root experiments --runs seed --splits val test --expected 7 42 77 112 147
 ```
+
+`--expected` lists the runs that should exist and reports any that are missing. Outputs are written to `<exp_root>/aggregate/`:
 
 | File | Content |
 |---|---|
@@ -176,7 +200,7 @@ COHORT_ROOT=/path/to/abreast COHORT_NAME=abreast sbatch slurm/evaluate_external.
 
 ## Reproducibility
 
-Splits, seeds and all hyperparameters are fixed by the configs. cuDNN benchmarking is enabled for speed, so repeated runs with the same seed can differ slightly; results are reported as mean ± std across folds.
+Splits, seeds and all hyperparameters are fixed by the configs. cuDNN benchmarking is enabled for speed, so repeated runs with the same seed can differ slightly; results are reported as mean ± std across folds or seeds.
 
 ## Citation
 
